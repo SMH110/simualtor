@@ -1,24 +1,52 @@
-import './style.css'
-import typescriptLogo from './typescript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.ts'
+import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+import { simulate } from "./simulate";
+import { setupTransferGrid } from "./transfer-grid";
+import type { Transfer } from "./types/transfer";
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://www.typescriptlang.org/" target="_blank">
-      <img src="${typescriptLogo}" class="logo vanilla" alt="TypeScript logo" />
-    </a>
-    <h1>Vite + TypeScript</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite and TypeScript logos to learn more
-    </p>
-  </div>
-`
+ModuleRegistry.registerModules([AllCommunityModule]);
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+const transfers: Transfer[] = [
+  {
+    flowRate: 10.0,
+    source: "Tank 1",
+    destination: "Tank 4",
+    id: "T1",
+    start: "2025-09-01T00:00:00Z",
+    end: "2025-09-03T00:00:00Z",
+  },
+  {
+    flowRate: 10.0,
+    source: "Tank 2",
+    destination: "Tank 4",
+    id: "T2",
+    start: "2025-09-01T00:00:00Z",
+    end: "2025-09-03T00:00:00Z",
+  },
+  {
+    flowRate: 10.0,
+    source: "Tank 3",
+    destination: "Tank 4",
+    id: "T3",
+    start: "2025-09-02T00:00:00Z",
+    end: "2025-09-05T00:00:00Z",
+  },
+  {
+    flowRate: 10.0,
+    source: "Tank 5",
+    destination: "Tank 1",
+    id: "T4",
+    start: "2025-09-05T00:00:00Z",
+    end: "2025-09-06T00:00:00Z",
+  },
+  {
+    flowRate: 20.0,
+    source: "Tank 6",
+    destination: "Tank 2",
+    id: "T5",
+    start: "2025-09-05T00:00:00Z",
+    end: "2025-09-06T00:00:00Z",
+  },
+];
+
+simulate(transfers);
+setupTransferGrid(transfers);

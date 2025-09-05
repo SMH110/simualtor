@@ -23,6 +23,7 @@ type TimeValue struct {
 }
 
 func simulate_flow_rate(transfers []Transfer) map[string][]TimeValue {
+	fmt.Println("starting flow rate ------------> simulation -------------------------------->")
 	flow_rate_by_tank := make(map[string][]TimeValue)
 	var times []time.Time
 	tanksSet := make(map[string]struct{})
@@ -104,7 +105,7 @@ func main() {
 	// initialState["Tank 2"] = 100.00
 	// initialState["Tank 3"] = 0.00
 
-	js.Global().Set("simulate", js.FuncOf(simulate))
+	js.Global().Set("simulate_go", js.FuncOf(simulate))
 
 	select {}
 
