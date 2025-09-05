@@ -11,10 +11,15 @@ function createGridDiv() {
   return transferGrid;
 }
 
-export function setupTransferGrid(transfers: Transfer[] = []) {
+export function setupTransferGrid(
+  transfers: Transfer[] = [],
+  onChange: GridOptions<Transfer>["onCellEditRequest"]
+) {
   const gridHost = document.getElementById("transferGrid") || createGridDiv();
 
-  const gridOptions: GridOptions = {
+  const gridOptions: GridOptions<Transfer> = {
+    readOnlyEdit: true,
+    onCellEditRequest: onChange,
     columnDefs: [
       { field: "id", headerName: "ID" },
       {

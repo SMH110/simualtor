@@ -13,6 +13,7 @@
     "vite": "^7.1.2"
   },
   "dependencies": {
-    "ag-grid-community": "^34.1.2"
+    "ag-grid-community": "^34.1.2",
+    "highcharts": "^12.4.0"
   }
 }

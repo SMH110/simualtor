@@ -1,11 +1,12 @@
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+import { renderGraphs } from "./graphs";
 import { simulate } from "./simulate";
 import { setupTransferGrid } from "./transfer-grid";
 import type { Transfer } from "./types/transfer";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-const transfers: Transfer[] = [
+let transfers: Transfer[] = [
   {
     flowRate: 10.0,
     source: "Tank 1",
@@ -48,5 +49,27 @@ const transfers: Transfer[] = [
   },
 ];
 
-simulate(transfers);
-setupTransferGrid(transfers);
+simulate(transfers).then(renderGraphs);
+
+setupTransferGrid(transfers, (event) => {
+  const row = event.data;
+  const id = row.id;
+  const field = event.colDef.field;
+  if (!id || !field) return;
+
+  const newTransfers = transfers.map((t) => {
+    if (t.id === id) {
+      const value =
+        field === "start" || field === "end"
+          ? new Date(event.newValue as string).toISOString()
+          : event.newValue;
+      return { ...t, [field]: value };
+    }
+    return t;
+  });
+
+  event.api.updateGridOptions({ rowData: newTransfers });
+  transfers = newTransfers;
+  console.log("Simulating with transfers:", transfers);
+  simulate(transfers).then(renderGraphs);
+});
