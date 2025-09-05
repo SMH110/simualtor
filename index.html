@@ -1,0 +1,40 @@
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <script src="wasm_exec.js"></script>
+        <script>
+            const go = new Go();
+            WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then((result) => {
+                console.log("'result", result)
+                go.run(result.instance);
+                foo(`[
+  {
+    "FlowRate": 10.0,
+    "Source": "Tank 1",
+    "Destination": "Tank 4",
+    "Id": "T1",
+    "Start": "2025-09-01T00:00:00Z",
+    "End": "2025-09-03T00:00:00Z"
+  },
+  {
+    "FlowRate": 10.0,
+    "Source": "Tank 2",
+    "Destination": "Tank 4",
+    "Id": "T2",
+    "Start": "2025-09-01T00:00:00Z",
+    "End": "2025-09-03T00:00:00Z"
+  },
+  {
+    "FlowRate": 10.0,
+    "Source": "Tank 3",
+    "Destination": "Tank 4",
+    "Id": "T3",
+    "Start": "2025-09-02T00:00:00Z",
+    "End": "2025-09-05T00:00:00Z"
+  }
+]`)
+            }).catch(console.log);
+        </script>
+    </head>
+    <body></body>
+</html>
