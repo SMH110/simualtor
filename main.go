@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"sort"
 	"syscall/js"
@@ -8,22 +9,21 @@ import (
 )
 
 type Transfer struct {
-	FlowRate    float64
-	Destination string
-	Id          string
-	Source      string
-	Start       time.Time
-	End         time.Time
+	FlowRate    float64   `json:"flowRate"`
+	Destination string    `json:"destination"`
+	Id          string    `json:"id"`
+	Source      string    `json:"source"`
+	Start       time.Time `json:"start"`
+	End         time.Time `json:"end"`
 }
 
 type TimeValue struct {
-	Date  time.Time
-	Value float64
+	Date  time.Time `json:"date"`
+	Value float64   `json:"value"`
 }
 
-func simulate(transfers []Transfer, initialState map[string]float64) {
-	flowRateByTank := make(map[string][]TimeValue)
-
+func simulate_flow_rate(transfers []Transfer) map[string][]TimeValue {
+	flow_rate_by_tank := make(map[string][]TimeValue)
 	var times []time.Time
 	tanksSet := make(map[string]struct{})
 
@@ -41,7 +41,6 @@ func simulate(transfers []Transfer, initialState map[string]float64) {
 		for target_tank := range tanksSet {
 			flow_rate := 0.0
 
-			fmt.Println("target_tank", target_tank)
 			var active_transfers []Transfer
 
 			for _, transfer := range transfers {
@@ -63,61 +62,49 @@ func simulate(transfers []Transfer, initialState map[string]float64) {
 				flow_rate += transfer.FlowRate
 			}
 
-			dateTime_value := flowRateByTank[target_tank]
+			dateTime_value := flow_rate_by_tank[target_tank]
 			dateTime_value = append(dateTime_value, TimeValue{Date: time, Value: flow_rate})
-			flowRateByTank[target_tank] = dateTime_value
+			flow_rate_by_tank[target_tank] = dateTime_value
 
 		}
 
 	}
 
+	return flow_rate_by_tank
 }
 
-func foo(this js.Value, args []js.Value) interface{} {
-	fmt.Println("this", this)
+func simulate(this js.Value, args []js.Value) interface{} {
 	if len(args) < 1 {
 		return "error: expected a JSON string"
 	}
-	jsonStr := args[0].String()
-	fmt.Println("Go received:", jsonStr)
-	return "Got it in Go!"
+
+	var transfers []Transfer
+	err := json.Unmarshal([]byte(args[0].String()), &transfers)
+	if err != nil {
+		fmt.Println("Error parsing transfers")
+		return ""
+	}
+
+	flow_rate_by_tank := simulate_flow_rate(transfers)
+	flow_rate_by_tank_byte, err := json.Marshal(flow_rate_by_tank)
+	if err != nil {
+		fmt.Println("Error converting transfers to json")
+		return ""
+	}
+
+	flow_rate_by_tank_json := string(flow_rate_by_tank_byte)
+	return flow_rate_by_tank_json
+
 }
 
 func main() {
-	transfers := []Transfer{
-		{
-			FlowRate:    10.0,
-			Source:      "Tank 1",
-			Destination: "Tank 4",
-			Id:          "T1",
-			Start:       time.Date(2025, time.September, 1, 0, 0, 0, 0, time.UTC),
-			End:         time.Date(2025, time.September, 3, 0, 0, 0, 0, time.UTC),
-		},
-		{
-			FlowRate:    10.0,
-			Source:      "Tank 2",
-			Destination: "Tank 4",
-			Id:          "T2",
-			Start:       time.Date(2025, time.September, 1, 0, 0, 0, 0, time.UTC),
-			End:         time.Date(2025, time.September, 3, 0, 0, 0, 0, time.UTC),
-		},
-		{
-			FlowRate:    10.0,
-			Source:      "Tank 3",
-			Destination: "Tank 4",
-			Id:          "T3",
-			Start:       time.Date(2025, time.September, 2, 0, 0, 0, 0, time.UTC),
-			End:         time.Date(2025, time.September, 5, 0, 0, 0, 0, time.UTC),
-		},
-	}
 
-	initialState := make(map[string]float64)
-	initialState["Tank 1"] = 100.00
-	initialState["Tank 2"] = 100.00
-	initialState["Tank 3"] = 0.00
-	simulate(transfers, initialState)
+	// initialState := make(map[string]float64)
+	// initialState["Tank 1"] = 100.00
+	// initialState["Tank 2"] = 100.00
+	// initialState["Tank 3"] = 0.00
 
-	js.Global().Set("foo", js.FuncOf(foo))
+	js.Global().Set("simulate", js.FuncOf(simulate))
 
 	select {}
 

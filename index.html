@@ -1,40 +1,63 @@
 <html>
-    <head>
-        <meta charset="utf-8"/>
-        <script src="wasm_exec.js"></script>
-        <script>
-            const go = new Go();
-            WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then((result) => {
-                console.log("'result", result)
-                go.run(result.instance);
-                foo(`[
-  {
-    "FlowRate": 10.0,
-    "Source": "Tank 1",
-    "Destination": "Tank 4",
-    "Id": "T1",
-    "Start": "2025-09-01T00:00:00Z",
-    "End": "2025-09-03T00:00:00Z"
-  },
-  {
-    "FlowRate": 10.0,
-    "Source": "Tank 2",
-    "Destination": "Tank 4",
-    "Id": "T2",
-    "Start": "2025-09-01T00:00:00Z",
-    "End": "2025-09-03T00:00:00Z"
-  },
-  {
-    "FlowRate": 10.0,
-    "Source": "Tank 3",
-    "Destination": "Tank 4",
-    "Id": "T3",
-    "Start": "2025-09-02T00:00:00Z",
-    "End": "2025-09-05T00:00:00Z"
-  }
-]`)
-            }).catch(console.log);
-        </script>
-    </head>
-    <body></body>
+
+<head>
+    <meta charset="utf-8" />
+    <script src="wasm_exec.js"></script>
+    <script>
+        const go = new Go();
+        const transfers = [
+
+            {
+                flowRate: 10.0,
+                source: "Tank 1",
+                destination: "Tank 4",
+                id: "T1",
+                start: "2025-09-01T00:00:00Z",
+                end: "2025-09-03T00:00:00Z"
+            },
+            {
+                flowRate: 10.0,
+                source: "Tank 2",
+                destination: "Tank 4",
+                id: "T2",
+                start: "2025-09-01T00:00:00Z",
+                end: "2025-09-03T00:00:00Z"
+            },
+            {
+                flowRate: 10.0,
+                source: "Tank 3",
+                destination: "Tank 4",
+                id: "T3",
+                start: "2025-09-02T00:00:00Z",
+                end: "2025-09-05T00:00:00Z"
+            },
+            {
+                flowRate: 10.0,
+                source: "Tank 5",
+                destination: "Tank 1",
+                id: "T4",
+                start: "2025-09-05T00:00:00Z",
+                end: "2025-09-06T00:00:00Z"
+            },
+            {
+                flowRate: 20.0,
+                source: "Tank 6",
+                destination: "Tank 2",
+                id: "T5",
+                start: "2025-09-05T00:00:00Z",
+                end: "2025-09-06T00:00:00Z"
+            }
+        ]
+
+        WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then((result) => {
+            go.run(result.instance);
+            const simulationResult = simulate(JSON.stringify(transfers));
+            console.log(JSON.parse(simulationResult));
+        }).catch(console.log);
+
+    </script>
+</head>
+
+<body></body>
+
 </html>
