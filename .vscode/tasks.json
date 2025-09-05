@@ -4,7 +4,7 @@
     {
       "label": "Watch WASM",
       "type": "shell",
-       "command": "/home/devcontainers/go/bin/reflex -r '\\.go$' -- sh -c 'GOOS=js GOARCH=wasm go build -o main.wasm main.go'",
+       "command": "/home/devcontainers/go/bin/reflex -r '\\.go$' -- sh -c 'GOOS=js GOARCH=wasm go build -o ./wasm-simulator/public/main.wasm main.go'",
     }
   ]
 }
