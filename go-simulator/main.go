@@ -21,6 +21,11 @@ type TimeValue struct {
 	Value float64   `json:"value"`
 }
 
+type SimulationResult struct {
+	FlowRateByTank  map[string][]TimeValue `json:"flowRates"`
+	InventoryByTank map[string][]TimeValue `json:"inventories"`
+}
+
 func simulate(this js.Value, args []js.Value) interface{} {
 	if len(args) < 1 {
 		return "error: expected a JSON string"
@@ -33,8 +38,8 @@ func simulate(this js.Value, args []js.Value) interface{} {
 		return ""
 	}
 
-	flow_rate_by_tank := SimulateFlowRate(transfers)
-	flow_rate_by_tank_byte, err := json.Marshal(flow_rate_by_tank)
+	simulation_result := SimulateFlowRate(transfers)
+	flow_rate_by_tank_byte, err := json.Marshal(simulation_result)
 	if err != nil {
 		fmt.Println("Error converting transfers to json")
 		return ""

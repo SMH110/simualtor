@@ -2,11 +2,17 @@ import { Chart } from "highcharts";
 import type { DateValuePoint } from "./types/date-value-point";
 import type { SimulationResult } from "./types/simulation-result";
 
-const graphHostByTank = new Map<string, HTMLElement>();
-const chartByTank = new Map<string, Chart>();
+const flowRateGraphHostByTank = new Map<string, HTMLElement>();
+const flowRateChartByTank = new Map<string, Chart>();
 
-function renderGraph(data: DateValuePoint[], tank: string, host: HTMLElement) {
-  console.log(data);
+const inventoryGraphHostByTank = new Map<string, HTMLElement>();
+const inventoryChartByTank = new Map<string, Chart>();
+
+function renderFlowRateGraph(
+  data: DateValuePoint[],
+  tank: string,
+  host: HTMLElement
+) {
   return new Chart(host, {
     chart: {
       type: "line",
@@ -28,6 +34,55 @@ function renderGraph(data: DateValuePoint[], tank: string, host: HTMLElement) {
     plotOptions: {
       series: {
         step: "left",
+        marker: {
+          enabled: false,
+        },
+      },
+    },
+    series: [
+      {
+        type: "line",
+        data: data.map((point) => [
+          new Date(point.date).getTime(),
+          point.value,
+        ]),
+        name: "Value",
+      },
+    ],
+    time: {
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
+  });
+}
+
+function renderInventory(
+  data: DateValuePoint[],
+  tank: string,
+  host: HTMLElement
+) {
+  return new Chart(host, {
+    chart: {
+      type: "line",
+    },
+    title: {
+      text: tank,
+    },
+    credits: {
+      enabled: false,
+    },
+    xAxis: {
+      type: "datetime",
+    },
+    yAxis: {
+      title: {
+        text: "flow rate",
+      },
+    },
+    plotOptions: {
+      line: {
+        marker: {
+          enabled: false,
+        },
       },
     },
     series: [
@@ -50,11 +105,11 @@ export function renderGraphs(data: SimulationResult) {
   const graphsHost = getGraphsHost();
 
   Object.entries(data.flowRates).forEach(([key, value]) => {
-    const graphContainer = getGraphHost(key);
+    const graphContainer = getGraphHost(key, flowRateGraphHostByTank);
     graphsHost.appendChild(graphContainer);
 
-    if (chartByTank.has(key)) {
-      const existingChart = chartByTank.get(key);
+    if (flowRateChartByTank.has(key)) {
+      const existingChart = flowRateChartByTank.get(key);
       existingChart?.update({
         series: [
           {
@@ -68,8 +123,31 @@ export function renderGraphs(data: SimulationResult) {
       return;
     }
 
-    const chart = renderGraph(value, key, graphContainer);
-    chartByTank.set(key, chart);
+    const chart = renderFlowRateGraph(value, key, graphContainer);
+    flowRateChartByTank.set(key, chart);
+  });
+
+  Object.entries(data.inventories).forEach(([key, value]) => {
+    const graphContainer = getGraphHost(key, inventoryGraphHostByTank);
+    graphsHost.appendChild(graphContainer);
+
+    if (inventoryChartByTank.has(key)) {
+      const existingChart = inventoryChartByTank.get(key);
+      existingChart?.update({
+        series: [
+          {
+            data: value.map((point) => [
+              new Date(point.date).getTime(),
+              point.value,
+            ]),
+          },
+        ],
+      } as any);
+      return;
+    }
+
+    const chart = renderInventory(value, key, graphContainer);
+    inventoryChartByTank.set(key, chart);
   });
 }
 
@@ -87,9 +165,9 @@ function getGraphsHost() {
   return graphsHost;
 }
 
-function getGraphHost(tank: string) {
-  if (graphHostByTank.has(tank)) {
-    return graphHostByTank.get(tank) as HTMLElement;
+function getGraphHost(tank: string, map: Map<string, HTMLElement>) {
+  if (map.has(tank)) {
+    return map.get(tank) as HTMLElement;
   }
 
   const graphHost = document.createElement("div");
@@ -97,6 +175,6 @@ function getGraphHost(tank: string) {
   graphHost.style.width = "100%";
   graphHost.style.height = "400px";
 
-  graphHostByTank.set(tank, graphHost);
+  map.set(tank, graphHost);
   return graphHost;
 }

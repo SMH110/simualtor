@@ -13,6 +13,7 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 
 	var times []time.Time
 	var intervals []time.Time
+
 	intervalSet := make(map[time.Time]struct{})
 	tanksSet := make(map[string]struct{})
 
@@ -43,6 +44,11 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 		return intervals[a].Before(intervals[b])
 	})
 
+	globalStart := intervals[0]
+
+	for tank := range tanksSet {
+		inventory_by_tank[tank] = []TimeValue{{Date: globalStart, Value: 100}}
+	}
 	for _, time := range times {
 		for target_tank := range tanksSet {
 			flow_rate := 0.0
@@ -72,11 +78,17 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 
 	}
 
+	fmt.Println("intervals", intervals)
 	for i := 0; i < len(intervals)-1; i++ {
 		start := intervals[i]
 		end := intervals[i+1]
 
 		days := end.Sub(start).Hours() / 24
+
+		for tank, values := range inventory_by_tank {
+			last := values[len(values)-1]
+			inventory_by_tank[tank] = append(values, TimeValue{Date: end, Value: last.Value})
+		}
 
 		var active_transfers []Transfer
 		for _, transfer := range transfers {
@@ -86,29 +98,15 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 		}
 
 		for _, active_transfer := range active_transfers {
-			value, ok := inventory_by_tank[active_transfer.Source]
-			inventory_value := days * active_transfer.FlowRate
+			move := active_transfer.FlowRate * days
 
-			if ok {
+			srcValues := inventory_by_tank[active_transfer.Source]
+			srcLast := &srcValues[len(srcValues)-1]
+			srcLast.Value -= move
 
-				last := value[len(value)-1]
-				net_flow := last.Value - inventory_value
-				inventory_by_tank[active_transfer.Source] = append(value, TimeValue{Date: end, Value: net_flow})
-			} else {
-				inventory_by_tank[active_transfer.Source] = append(inventory_by_tank[active_transfer.Source], TimeValue{Date: start, Value: 100}) // default value
-			}
-
-			value, ok = inventory_by_tank[active_transfer.Destination]
-
-			if ok {
-
-				last := value[len(value)-1]
-				net_flow := last.Value + inventory_value
-				inventory_by_tank[active_transfer.Destination] = append(value, TimeValue{Date: end, Value: net_flow})
-			} else {
-				inventory_by_tank[active_transfer.Destination] = append(inventory_by_tank[active_transfer.Destination], TimeValue{Date: start, Value: 100}) // default value
-			}
-
+			dstValues := inventory_by_tank[active_transfer.Destination]
+			dstLast := &dstValues[len(dstValues)-1]
+			dstLast.Value += move
 		}
 
 	}
