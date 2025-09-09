@@ -62,7 +62,7 @@ func simulate_handler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// Run your simulation
-		result := SimulateFlowRate(transfers)
+		result := simulate(transfers)
 
 		// Send JSON back
 		w.Header().Set("Content-Type", "application/json")

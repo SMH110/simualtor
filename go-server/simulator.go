@@ -6,14 +6,12 @@ import (
 	"time"
 )
 
-func SimulateFlowRate(transfers []Transfer) SimulationResult {
+func simulate(transfers []Transfer) SimulationResult {
 	fmt.Println("flow rate simulation --->")
 	flow_rate_by_tank := make(map[string][]TimeValue)
 	inventory_by_tank := make(map[string][]TimeValue)
 
 	var times []time.Time
-	var intervals []time.Time
-
 	intervalSet := make(map[time.Time]struct{})
 	tanksSet := make(map[string]struct{})
 
@@ -25,13 +23,11 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 		_, ok := intervalSet[t.Start]
 		if !ok {
 			intervalSet[t.Start] = struct{}{}
-			intervals = append(intervals, t.Start)
 		}
 
 		_, ok = intervalSet[t.End]
 		if !ok {
 			intervalSet[t.End] = struct{}{}
-			intervals = append(intervals, t.End)
 		}
 
 	}
@@ -39,6 +35,11 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 	sort.Slice(times, func(a, b int) bool {
 		return times[a].Before(times[b])
 	})
+
+	var intervals []time.Time
+	for time := range intervalSet {
+		intervals = append(intervals, time)
+	}
 
 	sort.Slice(intervals, func(a, b int) bool {
 		return intervals[a].Before(intervals[b])
@@ -49,6 +50,13 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 	for tank := range tanksSet {
 		inventory_by_tank[tank] = []TimeValue{{Date: globalStart, Value: 100}}
 	}
+	simulate_flow_rate(flow_rate_by_tank, times, tanksSet, transfers)
+	simulate_inventory(intervals, inventory_by_tank, transfers)
+
+	return SimulationResult{FlowRateByTank: flow_rate_by_tank, InventoryByTank: inventory_by_tank}
+}
+
+func simulate_flow_rate(flow_rate_by_tank map[string][]TimeValue, times []time.Time, tanksSet map[string]struct{}, transfers []Transfer) {
 	for _, time := range times {
 		for target_tank := range tanksSet {
 			flow_rate := 0.0
@@ -77,8 +85,9 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 		}
 
 	}
+}
 
-	fmt.Println("intervals", intervals)
+func simulate_inventory(intervals []time.Time, inventory_by_tank map[string][]TimeValue, transfers []Transfer) {
 	for i := 0; i < len(intervals)-1; i++ {
 		start := intervals[i]
 		end := intervals[i+1]
@@ -101,15 +110,12 @@ func SimulateFlowRate(transfers []Transfer) SimulationResult {
 			move := active_transfer.FlowRate * days
 
 			srcValues := inventory_by_tank[active_transfer.Source]
-			srcLast := &srcValues[len(srcValues)-1]
-			srcLast.Value -= move
+			srcValues[len(srcValues)-1].Value -= move
+			inventory_by_tank[active_transfer.Source] = srcValues
 
 			dstValues := inventory_by_tank[active_transfer.Destination]
-			dstLast := &dstValues[len(dstValues)-1]
-			dstLast.Value += move
+			dstValues[len(dstValues)-1].Value += move
+			inventory_by_tank[active_transfer.Destination] = dstValues
 		}
-
 	}
-
-	return SimulationResult{FlowRateByTank: flow_rate_by_tank, InventoryByTank: inventory_by_tank}
 }

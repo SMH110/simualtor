@@ -38,7 +38,7 @@ func simulate(this js.Value, args []js.Value) interface{} {
 		return ""
 	}
 
-	simulation_result := SimulateFlowRate(transfers)
+	simulation_result := simulate_transfers(transfers)
 	flow_rate_by_tank_byte, err := json.Marshal(simulation_result)
 	if err != nil {
 		fmt.Println("Error converting transfers to json")

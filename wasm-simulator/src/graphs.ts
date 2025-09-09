@@ -75,7 +75,7 @@ function renderInventory(
     },
     yAxis: {
       title: {
-        text: "flow rate",
+        text: "inventory",
       },
     },
     plotOptions: {
