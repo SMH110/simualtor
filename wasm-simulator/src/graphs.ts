@@ -1,5 +1,6 @@
 import { Chart } from "highcharts";
 import type { DateValuePoint } from "./types/date-value-point";
+import type { SimulationResult } from "./types/simulation-result";
 
 const graphHostByTank = new Map<string, HTMLElement>();
 const chartByTank = new Map<string, Chart>();
@@ -45,10 +46,10 @@ function renderGraph(data: DateValuePoint[], tank: string, host: HTMLElement) {
   });
 }
 
-export function renderGraphs(data: Record<string, DateValuePoint[]>) {
+export function renderGraphs(data: SimulationResult) {
   const graphsHost = getGraphsHost();
 
-  Object.entries(data).forEach(([key, value]) => {
+  Object.entries(data.flowRates).forEach(([key, value]) => {
     const graphContainer = getGraphHost(key);
     graphsHost.appendChild(graphContainer);
 

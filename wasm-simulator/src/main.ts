@@ -1,10 +1,14 @@
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import { renderGraphs } from "./graphs";
-import { simulate } from "./simulate";
+import { SimulateApiProvider } from "./providers/simulate-api-provider";
+import { SimulateService } from "./services/simulate-service";
 import { setupTransferGrid } from "./transfer-grid";
 import type { Transfer } from "./types/transfer";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
+
+const SimulateProvider = new SimulateApiProvider();
+const simulateService = new SimulateService(SimulateProvider);
 
 let transfers: Transfer[] = [
   {
@@ -49,7 +53,7 @@ let transfers: Transfer[] = [
   },
 ];
 
-simulate(transfers).then(renderGraphs);
+simulateService.simulate(transfers).then(renderGraphs);
 
 setupTransferGrid(transfers, (event) => {
   const row = event.data;
@@ -71,5 +75,15 @@ setupTransferGrid(transfers, (event) => {
   event.api.updateGridOptions({ rowData: newTransfers });
   transfers = newTransfers;
   console.log("Simulating with transfers:", transfers);
-  simulate(transfers).then(renderGraphs);
+  simulateService.simulate(transfers).then(renderGraphs);
 });
+
+window.addEventListener("offline", () => {
+  console.log("You lost internet connection");
+});
+
+window.addEventListener("online", () => {
+  console.log("You are back online");
+});
+
+console.log("v3");
