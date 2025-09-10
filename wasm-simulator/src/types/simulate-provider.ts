@@ -1,5 +1,9 @@
 import type { SimulationResult } from "./simulation-result";
+import type { Transfer } from "./transfer";
 
 export interface SimulateProvider {
-  simulate(transfers: any[]): Promise<SimulationResult>;
+  simulate(
+    tanksInitialState: Record<string, number>,
+    transfers: Transfer[]
+  ): Promise<SimulationResult>;
 }

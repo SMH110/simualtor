@@ -1,2 +1,2 @@
 declare var Go: any;
-declare var simulate_go: (transfersJson: string) => string;
+declare var simulate_go: (data: any) => string;

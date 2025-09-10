@@ -6,8 +6,9 @@ import (
 	"time"
 )
 
-func simulate(transfers []Transfer) SimulationResult {
-	fmt.Println("flow rate simulation --->")
+func simulate(transfers []Transfer, tanks_state map[string]float64) SimulationResult {
+	fmt.Println("Simulation started")
+
 	flow_rate_by_tank := make(map[string][]TimeValue)
 	inventory_by_tank := make(map[string][]TimeValue)
 
@@ -16,17 +17,19 @@ func simulate(transfers []Transfer) SimulationResult {
 	tanksSet := make(map[string]struct{})
 
 	for _, t := range transfers {
-		times = append(times, t.Start, t.End)
 		tanksSet[t.Destination] = struct{}{}
 		tanksSet[t.Source] = struct{}{}
 
 		_, ok := intervalSet[t.Start]
 		if !ok {
+			times = append(times, t.Start)
 			intervalSet[t.Start] = struct{}{}
 		}
 
 		_, ok = intervalSet[t.End]
 		if !ok {
+
+			times = append(times, t.End)
 			intervalSet[t.End] = struct{}{}
 		}
 
@@ -48,7 +51,7 @@ func simulate(transfers []Transfer) SimulationResult {
 	globalStart := intervals[0]
 
 	for tank := range tanksSet {
-		inventory_by_tank[tank] = []TimeValue{{Date: globalStart, Value: 100}}
+		inventory_by_tank[tank] = []TimeValue{{Date: globalStart, Value: tanks_state[tank]}}
 	}
 	simulate_flow_rate(flow_rate_by_tank, times, tanksSet, transfers)
 	simulate_inventory(intervals, inventory_by_tank, transfers)

@@ -31,21 +31,25 @@ type SimulationResult struct {
 	InventoryByTank map[string][]TimeValue `json:"inventories"`
 }
 
+type SimulationRequest struct {
+	Transfers  []Transfer         `jason:"transfers"`
+	TanksState map[string]float64 `json:"tanksState"`
+}
+
 func simulate_handler(w http.ResponseWriter, r *http.Request) {
-	// Always set CORS headers
+
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
-	// Handle preflight (OPTIONS)
 	if r.Method == http.MethodOptions {
-		w.WriteHeader(http.StatusNoContent) // 204 No Content
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 
 	switch r.Method {
 	case http.MethodPost:
-		// Read the request body using io.ReadAll
+
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			http.Error(w, "Unable to read request body", http.StatusBadRequest)
@@ -53,18 +57,16 @@ func simulate_handler(w http.ResponseWriter, r *http.Request) {
 		}
 		defer r.Body.Close()
 
-		// Parse JSON
-		var transfers []Transfer
-		err = json.Unmarshal(body, &transfers)
+		var simulation_request SimulationRequest
+
+		err = json.Unmarshal(body, &simulation_request)
 		if err != nil {
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
 
-		// Run your simulation
-		result := simulate(transfers)
+		result := simulate(simulation_request.Transfers, simulation_request.TanksState)
 
-		// Send JSON back
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		if err := json.NewEncoder(w).Encode(result); err != nil {

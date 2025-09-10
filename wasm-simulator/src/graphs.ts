@@ -1,4 +1,4 @@
-import { Chart } from "highcharts";
+import { Chart, type Options } from "highcharts";
 import type { DateValuePoint } from "./types/date-value-point";
 import type { SimulationResult } from "./types/simulation-result";
 
@@ -13,59 +13,33 @@ function renderFlowRateGraph(
   tank: string,
   host: HTMLElement
 ) {
-  return new Chart(host, {
-    chart: {
-      type: "line",
-    },
-    title: {
-      text: tank,
-    },
-    credits: {
-      enabled: false,
-    },
-    xAxis: {
-      type: "datetime",
-    },
-    yAxis: {
-      title: {
-        text: "flow rate",
-      },
-    },
-    plotOptions: {
-      series: {
-        step: "left",
-        marker: {
-          enabled: false,
-        },
-      },
-    },
-    series: [
-      {
-        type: "line",
-        data: data.map((point) => [
-          new Date(point.date).getTime(),
-          point.value,
-        ]),
-        name: "Value",
-      },
-    ],
-    time: {
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    },
-  });
+  const options = makeGraphOptions(data, tank, "Flow Rate");
+  options.plotOptions!.series = {
+    step: "left",
+  };
+
+  return new Chart(host, options);
 }
 
-function renderInventory(
+function renderInventoryGraph(
   data: DateValuePoint[],
   tank: string,
   host: HTMLElement
 ) {
-  return new Chart(host, {
+  return new Chart(host, makeGraphOptions(data, tank, "Inventory"));
+}
+
+function makeGraphOptions(
+  data: DateValuePoint[],
+  title: string,
+  yAxisTitle: string
+): Options {
+  return {
     chart: {
       type: "line",
     },
     title: {
-      text: tank,
+      text: title,
     },
     credits: {
       enabled: false,
@@ -75,7 +49,7 @@ function renderInventory(
     },
     yAxis: {
       title: {
-        text: "inventory",
+        text: yAxisTitle,
       },
     },
     plotOptions: {
@@ -98,7 +72,7 @@ function renderInventory(
     time: {
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
-  });
+  };
 }
 
 export function renderGraphs(data: SimulationResult) {
@@ -146,23 +120,13 @@ export function renderGraphs(data: SimulationResult) {
       return;
     }
 
-    const chart = renderInventory(value, key, graphContainer);
+    const chart = renderInventoryGraph(value, key, graphContainer);
     inventoryChartByTank.set(key, chart);
   });
 }
 
 function getGraphsHost() {
-  if (document.getElementById("graphs")) {
-    return document.getElementById("graphs") as HTMLElement;
-  }
-  const graphsHost = document.createElement("div");
-  graphsHost.id = "graphs";
-
-  graphsHost.style.display = "grid";
-  graphsHost.style.gridTemplateColumns = "1fr 1fr";
-  graphsHost.style.gap = "20px";
-  document.body.appendChild(graphsHost);
-  return graphsHost;
+  return document.getElementById("graphs") as HTMLElement;
 }
 
 function getGraphHost(tank: string, map: Map<string, HTMLElement>) {

@@ -3,7 +3,10 @@ import type { SimulationResult } from "../types/simulation-result";
 import type { Transfer } from "../types/transfer";
 
 export class SimulateApiProvider implements SimulateProvider {
-  simulate(transfers: Transfer[]): Promise<SimulationResult> {
+  simulate(
+    tanksState: Record<string, number>,
+    transfers: Transfer[]
+  ): Promise<SimulationResult> {
     const endpoint = import.meta.env.DEV
       ? "http://localhost:8080/api/simulate"
       : "/api/simulate";
@@ -12,7 +15,10 @@ export class SimulateApiProvider implements SimulateProvider {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(transfers),
+      body: JSON.stringify({
+        transfers: transfers,
+        tanksState: tanksState,
+      }),
     })
       .then((response) => {
         if (!response.ok) {

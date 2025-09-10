@@ -1,27 +1,19 @@
 import { createGrid, type GridOptions } from "ag-grid-community";
 import type { Transfer } from "./types/transfer";
 
-function createGridDiv() {
-  const transferGrid = document.createElement("div");
-  transferGrid.id = "transferGrid";
-  transferGrid.style.height = "400px";
-  transferGrid.style.width = "100%";
-
-  document.body.appendChild(transferGrid);
-  return transferGrid;
-}
-
 export function setupTransferGrid(
   transfers: Transfer[] = [],
   onChange: GridOptions<Transfer>["onCellEditRequest"]
 ) {
-  const gridHost = document.getElementById("transferGrid") || createGridDiv();
+  const gridHost = document.getElementById("transfers")!;
+
+  console.log(gridHost);
 
   const gridOptions: GridOptions<Transfer> = {
     readOnlyEdit: true,
     onCellEditRequest: onChange,
     columnDefs: [
-      { field: "id", headerName: "ID" },
+      //   { field: "id", headerName: "ID" },
       {
         field: "start",
         headerName: "Start",
