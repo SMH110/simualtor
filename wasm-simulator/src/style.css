@@ -17,7 +17,7 @@
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 8px;
-  flex-grow: 1;
+  height: 500px;
 }
 
 .grid-item {
@@ -36,6 +36,7 @@
 .graphs {
   display: flex;
   flex-direction: column;
+  overflow: auto;
 }
 
 #graphs {
